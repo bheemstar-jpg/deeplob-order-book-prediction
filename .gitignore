@@ -1,0 +1,7 @@
+data/*
+!data/.gitkeep
+__pycache__/
+*.pt
+.venv/
+.ipynb_checkpoints/
+results/smoke/
