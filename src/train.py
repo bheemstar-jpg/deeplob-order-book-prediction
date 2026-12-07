@@ -1,87 +1,172 @@
-import argparse, json, random, time
+"""Train one model, select on validation, and save held-out predictions."""
+import argparse
+import json
+import os
+import random
+import time
 from pathlib import Path
+
 import numpy as np
 import torch
-import torch.nn as nn
-from sklearn.metrics import f1_score, classification_report, confusion_matrix
-from torch.utils.data import DataLoader
+from sklearn.metrics import classification_report, confusion_matrix, f1_score
+from torch import nn
 
-from src.data import load_fi2010, chrono_split, fit_zscore, WindowDataset, WINDOW
+from src.data import CLASSES, HORIZONS, WindowDataset, fi2010_splits, fit_zscore
 from src.models import build
-from src.costs import cost_report
+
+MODELS = ("majority", "logreg", "mlp", "lstm_only", "cnn_only", "deeplob")
 
 
-def device():
-    if torch.cuda.is_available(): return "cuda"
-    if torch.backends.mps.is_available(): return "mps"
-    return "cpu"
+def choose_device(requested):
+    if requested != "auto":
+        return requested
+    if torch.cuda.is_available():
+        return "cuda"
+    return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-@torch.no_grad()
-def predict(model, loader, dev):
-    model.eval(); ps, ys = [], []
-    for x, y in loader:
-        ps.append(model(x.to(dev)).argmax(1).cpu()); ys.append(y)
-    return torch.cat(ps).numpy(), torch.cat(ys).numpy()
+@torch.inference_mode()
+def predict(model, dataset, device, batch_size, majority=None):
+    if majority is not None:
+        return np.tile(np.eye(3, dtype=np.float32)[majority], (len(dataset), 1))
+    model.eval()
+    probabilities = []
+    for start in range(0, len(dataset), batch_size):
+        x, _ = dataset.batch(slice(start, start + batch_size))
+        probabilities.append(model(x.to(device)).softmax(dim=1).cpu().numpy())
+    return np.concatenate(probabilities)
+
+
+def report(y, predictions):
+    metrics = classification_report(y, predictions, labels=[0, 1, 2],
+                                    target_names=CLASSES, output_dict=True, zero_division=0)
+    return {
+        "accuracy": float((y == predictions).mean()),
+        "macro_f1": metrics["macro avg"]["f1-score"],
+        "weighted_f1": metrics["weighted avg"]["f1-score"],
+        "classes": {label: metrics[label] for label in CLASSES},
+        "confusion": confusion_matrix(y, predictions, labels=[0, 1, 2]).tolist(),
+        "samples": len(y),
+    }
+
+
+def atomic_json(path, payload):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(payload, indent=2) + "\n")
+    temporary.replace(path)
+
+
+def evaluate(args):
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    random.seed(args.seed)
+    torch.set_num_threads(args.threads)
+    device = choose_device(args.device)
+    if args.dataset == "crypto":
+        from src.crypto import crypto_splits
+        splits, metadata = crypto_splits(args.data)
+    else:
+        splits = fi2010_splits(args.data, args.horizon, args.variant, args.dataset == "smoke")
+        metadata = {"variant": args.variant, "horizon_updates": args.horizon}
+    stats = fit_zscore(splits[0])
+    train, validation, test = [
+        WindowDataset(segments, stats, args.train_stride if index == 0 else args.eval_stride)
+        for index, segments in enumerate(splits)
+    ]
+    if min(len(train), len(validation), len(test)) == 0:
+        raise ValueError("Each split must contain at least one complete window")
+    output = args.out / args.dataset
+    output.mkdir(parents=True, exist_ok=True)
+    stem = f"{args.model}_h{args.horizon}_s{args.seed}"
+    history = []
+    majority = None
+    best_epoch = 0
+    if args.model == "majority":
+        model = None
+        majority = int(np.bincount(train.targets, minlength=3).argmax())
+        params = 0
+    else:
+        model = build(args.model).to(device)
+        params = sum(p.numel() for p in model.parameters())
+        optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+        counts = np.bincount(train.targets, minlength=3)
+        weights = torch.tensor(counts.sum() / (3 * np.maximum(counts, 1)),
+                               device=device, dtype=torch.float32)
+        loss_fn = nn.CrossEntropyLoss(weight=weights if args.balanced else None)
+        best = -1.0
+        for epoch in range(1, args.epochs + 1):
+            started = time.monotonic()
+            model.train()
+            losses = []
+            for rows in torch.randperm(len(train)).split(args.batch):
+                x, y = train.batch(rows)
+                optimizer.zero_grad(set_to_none=True)
+                loss = loss_fn(model(x.to(device)), y.to(device))
+                loss.backward()
+                optimizer.step()
+                losses.append(loss.detach())
+            val = predict(model, validation, device, args.batch)
+            score = float(f1_score(validation.targets, val.argmax(1), labels=[0, 1, 2],
+                                   average="macro", zero_division=0))
+            result = {"epoch": epoch, "loss": torch.stack(losses).mean().item(),
+                      "val_macro_f1": score, "seconds": time.monotonic() - started}
+            history.append(result)
+            print(args.dataset, args.model, args.seed, result, flush=True)
+            if score > best:
+                best, best_epoch = score, epoch
+                state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+                temporary = output / f"{stem}.tmp.pt"
+                torch.save({"state": state, "epoch": epoch, "mean": stats[0].tolist(),
+                            "std": stats[1].tolist()}, temporary)
+                temporary.replace(output / f"{stem}.pt")
+            elif epoch - best_epoch >= args.patience:
+                break
+        model.load_state_dict(state)
+
+    val_p = predict(model, validation, device, args.batch, majority)
+    probabilities = predict(model, test, device, args.batch, majority)
+    predicted = probabilities.argmax(1)
+    groups = np.array([segment.group for segment in test.segments])[test.group]
+    results = {
+        "config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
+        "metadata": metadata, "device": device, "parameters": params,
+        "best_epoch": best_epoch, "history": history,
+        "train_samples": len(train), "validation": report(validation.targets, val_p.argmax(1)),
+        "test": report(test.targets, predicted),
+        "by_group": {g: report(test.targets[groups == g], predicted[groups == g])
+                     for g in np.unique(groups)},
+    }
+    atomic_json(output / f"{stem}.json", results)
+    temporary = output / f"{stem}.tmp.npz"
+    np.savez_compressed(temporary, probabilities=probabilities, y=test.targets,
+                        group=test.group, local=test.local, validation_probabilities=val_p,
+                        validation_group=validation.group, validation_local=validation.local)
+    temporary.replace(output / f"{stem}.npz")
+    print(f"{args.dataset} {args.model}: test macro-F1 {results['test']['macro_f1']:.4f}", flush=True)
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="deeplob", choices=["deeplob", "cnn_only", "mlp", "logreg"])
-    ap.add_argument("--train", required=True); ap.add_argument("--test", nargs="+", required=True)
-    ap.add_argument("--horizon", type=int, default=10)
-    ap.add_argument("--epochs", type=int, default=30); ap.add_argument("--patience", type=int, default=5)
-    ap.add_argument("--bs", type=int, default=64); ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--seed", type=int, default=0); ap.add_argument("--fee_bps", type=float, default=0.0)
-    ap.add_argument("--out", default="results")
-    a = ap.parse_args()
-
-    random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
-    dev = device(); flat = a.model in ("mlp", "logreg")
-
-    feats, labels = load_fi2010(a.train, a.horizon)
-    cut = chrono_split(len(labels))
-    mean, std = fit_zscore(feats[:cut])               # statistics from TRAIN only
-    tr = WindowDataset(feats[:cut], labels[:cut], mean, std, flat=flat)
-    va = WindowDataset(feats[cut:], labels[cut:], mean, std, flat=flat)
-    # class weights from the training labels only (classes are imbalanced)
-    cnt = np.bincount(labels[:cut], minlength=3); w = torch.tensor(cnt.sum() / (3 * np.maximum(cnt, 1)), dtype=torch.float32)
-
-    model = build(a.model, WINDOW).to(dev)
-    opt = torch.optim.Adam(model.parameters(), lr=a.lr)
-    lossf = nn.CrossEntropyLoss(weight=w.to(dev))
-    tl = DataLoader(tr, a.bs, shuffle=True)           # shuffling WITHIN train windows is fine
-    vl = DataLoader(va, 256)
-
-    best, bad, best_state = -1, 0, None
-    for ep in range(a.epochs):
-        model.train(); t0 = time.time(); tot = 0
-        for x, y in tl:
-            x, y = x.to(dev), y.to(dev); opt.zero_grad()
-            loss = lossf(model(x), y); loss.backward(); opt.step(); tot += loss.item()
-        p, y = predict(model, vl, dev); f1 = f1_score(y, p, average="macro")
-        print(f"ep {ep:02d} loss {tot/len(tl):.4f} val_macroF1 {f1:.4f} ({time.time()-t0:.0f}s)", flush=True)
-        if f1 > best: best, bad, best_state = f1, 0, {k: v.cpu().clone() for k, v in model.state_dict().items()}
-        else:
-            bad += 1
-            if bad >= a.patience: break
-    model.load_state_dict(best_state)
-
-    res = {"args": vars(a), "best_val_macro_f1": best, "test": {}}
-    for tp in a.test:                                  # test set touched once, after model selection
-        tf, tlab = load_fi2010(tp, a.horizon)
-        te = WindowDataset(tf, tlab, mean, std, flat=flat)
-        p, y = predict(model, DataLoader(te, 256), dev)
-        idx = np.arange(len(p)) + WINDOW - 1
-        res["test"][Path(tp).name] = {
-            "accuracy": float((p == y).mean()), "macro_f1": float(f1_score(y, p, average="macro")),
-            "report": classification_report(y, p, target_names=["up", "flat", "down"], output_dict=True, zero_division=0),
-            "confusion": confusion_matrix(y, p, labels=[0, 1, 2]).tolist(),
-            "costs": cost_report(tf, idx, p, a.horizon, a.fee_bps)}
-        print(tp, "acc %.4f macroF1 %.4f" % (res["test"][Path(tp).name]["accuracy"], res["test"][Path(tp).name]["macro_f1"]))
-    Path(a.out).mkdir(exist_ok=True)
-    out = Path(a.out) / f"{a.model}_h{a.horizon}_s{a.seed}.json"
-    out.write_text(json.dumps(res, indent=2)); print("saved", out)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", default="fi2010", choices=("fi2010", "crypto", "smoke"))
+    parser.add_argument("--data", type=Path, default=Path("data"))
+    parser.add_argument("--variant", choices=("DecPre", "ZScore"), default="DecPre")
+    parser.add_argument("--horizon", type=int, choices=HORIZONS, default=10)
+    parser.add_argument("--model", choices=MODELS, default="deeplob")
+    parser.add_argument("--epochs", type=int, default=8)
+    parser.add_argument("--patience", type=int, default=3)
+    parser.add_argument("--batch", type=int, default=64)
+    parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--balanced", action="store_true")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--train-stride", type=int, default=5)
+    parser.add_argument("--eval-stride", type=int, default=5)
+    parser.add_argument("--device", default="auto", choices=("auto", "mps", "cuda", "cpu"))
+    parser.add_argument("--threads", type=int, default=min(4, os.cpu_count() or 1))
+    parser.add_argument("--out", type=Path, default=Path("results"))
+    args = parser.parse_args()
+    if min(args.epochs, args.patience, args.batch, args.train_stride, args.eval_stride) < 1:
+        parser.error("epochs, patience, batch, and strides must be positive")
+    evaluate(args)
 
 
 if __name__ == "__main__":

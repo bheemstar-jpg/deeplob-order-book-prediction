@@ -1,10 +1,10 @@
 """Writes a tiny FI-2010-shaped file so the pipeline can be smoke-tested offline.
 NOT real data; never report results from it."""
-import sys
+from pathlib import Path
 import numpy as np
 
 
-def make(path, n=6000, seed=0):
+def make(path, n=450, seed=0):
     rng = np.random.default_rng(seed)
     mid = 100 + np.cumsum(rng.normal(0, 0.01, n))
     x = np.zeros((149, n))
@@ -20,4 +20,7 @@ def make(path, n=6000, seed=0):
 
 
 if __name__ == "__main__":
-    make(sys.argv[1] if len(sys.argv) > 1 else "data/synthetic_train.txt")
+    root = Path("data")
+    root.mkdir(exist_ok=True)
+    for seed, name in enumerate(("train", "validation", "test")):
+        make(root / f"synthetic_{name}.txt", seed=seed)

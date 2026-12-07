@@ -51,7 +51,7 @@ class MLP(nn.Module):
                                  nn.Linear(hidden, 64), nn.ReLU(), nn.Linear(64, n_classes))
 
     def forward(self, x):
-        return self.net(x)
+        return self.net(x.flatten(1))
 
 
 class Logistic(nn.Module):
@@ -62,11 +62,26 @@ class Logistic(nn.Module):
         self.fc = nn.Linear(window * 40, n_classes)
 
     def forward(self, x):
-        return self.fc(x)
+        return self.fc(x.flatten(1))
+
+
+class LSTMOnly(nn.Module):
+    """Sequence model without the convolutional feature extractor."""
+
+    def __init__(self):
+        super().__init__()
+        self.lstm = nn.LSTM(40, 64, batch_first=True)
+        self.fc = nn.Linear(64, 3)
+
+    def forward(self, x):
+        return self.fc(self.lstm(x)[0][:, -1])
 
 
 def build(name, window=100):
-    return {"deeplob": lambda: DeepLOB(use_lstm=True),
-            "cnn_only": lambda: DeepLOB(use_lstm=False),
-            "mlp": lambda: MLP(window),
-            "logreg": lambda: Logistic(window)}[name]()
+    return {
+        "deeplob": DeepLOB,
+        "cnn_only": lambda: DeepLOB(use_lstm=False),
+        "lstm_only": LSTMOnly,
+        "mlp": lambda: MLP(window),
+        "logreg": lambda: Logistic(window),
+    }[name]()
