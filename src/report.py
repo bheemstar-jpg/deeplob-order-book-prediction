@@ -346,7 +346,7 @@ def render():
     paper.table([["Case", "Trades", "Net bps"]] +
                 [[label, f"{scenarios[key]['trades']:,}", bps(scenarios[key]["net_bps"])]
                  for key, label in cases.items()], [112, 57, 72])
-    paper.caption("Table VII. One-at-a-time sensitivity for DeepLOB.")
+    paper.caption("Table VII. One-at-a-time sensitivity for DeepLOB. The lower-fee rate is hypothetical.")
     cut = replay["spread_cut_bps"]
     for regime, row in base["spread_regimes"].items():
         comparison = "at or below" if regime == "tight" else "above"

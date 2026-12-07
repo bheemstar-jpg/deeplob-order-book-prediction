@@ -94,6 +94,10 @@ def run(path, results, output, seed):
             vg, vi, vprob = (pred[f"validation_{key}"]
                             for key in ("group", "local", "probabilities"))
             groups, indices, probs = (pred[key] for key in ("group", "local", "probabilities"))
+        if reference is not None and not (
+            np.array_equal(groups, reference[0]) and np.array_equal(indices, reference[1])
+        ):
+            raise ValueError("Execution comparisons require identical scored test windows")
         reference = groups, indices
         candidates = []
         for threshold in THRESHOLDS:

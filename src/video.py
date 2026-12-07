@@ -185,7 +185,8 @@ def render():
         srt = OUTPUT / "order-book-price-prediction.srt"
         srt.write_text("\n\n".join(subtitles) + "\n")
         ffmpeg("-f", "concat", "-safe", 0, "-i", listing, "-i", srt,
-               "-map", "0:v", "-map", "0:a", "-map", "1:s", "-c", "copy", "-c:s", "mov_text",
+               "-map", "0:v", "-map", "0:a", "-map", "1:s", "-t", elapsed,
+               "-c", "copy", "-c:s", "mov_text",
                "-disposition:s:0", "default", "-metadata:s:s:0", "language=eng",
                "-movflags", "+faststart", OUTPUT / "order-book-price-prediction.mp4")
         (OUTPUT / "transcript.md").write_text("# Order Book Price Prediction\n\n" +

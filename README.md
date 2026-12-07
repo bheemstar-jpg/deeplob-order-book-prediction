@@ -4,7 +4,7 @@ CMPE 401 self-defined project. We predict short-term mid-price direction from li
 
 ## Reproduce the experiments
 
-Use Python 3.12. On Apple Silicon with access to Metal, set `DEVICE=mps`. The defaults select CUDA, MPS or CPU in that order.
+Use Python 3.12. On Apple Silicon with access to Metal, set `DEVICE=mps`. The defaults select CUDA, MPS or CPU in that order. Use the same device for matched seed reruns.
 
 ```sh
 python -m venv .venv
@@ -23,6 +23,9 @@ curl -fL https://raw.githubusercontent.com/zcakhaa/DeepLOB-Deep-Convolutional-Ne
 shasum -a 256 data/fi2010.zip
 unzip -n data/fi2010.zip -d data
 make fi2010 DEVICE=auto
+for seed in 17 73; do
+  make deeplob ablation DEVICE=auto SEED="$seed"
+done
 ```
 
 Compare the archive hash with [the manifest](docs/fi2010.json). Training uses days 1–6, validation uses day 7, and the test comprises days 8–10. The training file groups observations by stock and then by day. The [boundary audit](https://github.com/andrewxhc/deeplob-reproduction/blob/main/notes/fi2010_data_contract.md) provides the per-stock/day counts used to recover segments. The default horizon is ten underlying order-book events, one released representation ahead. Every model uses matching strided windows and a scaler fitted on training features.

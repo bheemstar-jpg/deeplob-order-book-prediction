@@ -166,6 +166,8 @@ def main():
     args = parser.parse_args()
     if min(args.epochs, args.patience, args.batch, args.train_stride, args.eval_stride) < 1:
         parser.error("epochs, patience, batch, and strides must be positive")
+    if args.dataset == "crypto" and args.horizon != 10:
+        parser.error("--horizon applies to FI-2010. Crypto uses the five-second target.")
     evaluate(args)
 
 
