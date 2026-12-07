@@ -140,6 +140,10 @@ def render():
     data = k["metadata"]
     base = replay["strategies"]["deeplob"]["scenarios"]["base"]
     fixed = replay["strategies"]["fixed_interval"]["scenarios"]["base"]
+    break_even = None
+    if base["trades"] and base["depth_only_bps"] > 0 and replay["base_fee_bps"] > 0:
+        mean_fee_cost = base["depth_only_bps"] - base["net_bps"]
+        break_even = base["depth_only_bps"] * replay["base_fee_bps"] / mean_fee_cost
     up = kt["classes"]["up"]
     best = max(crypto, key=lambda key: crypto[key]["test"]["macro_f1"])
     paper = Paper(OUTPUT / "order-book-price-prediction.pdf")
@@ -333,6 +337,10 @@ def render():
             f"{bps(base['net_bps'])} after fees. Its exposure is "
             f"{pct(base['exposure_fraction'])} of the usable test time. "
             f"The fixed-time baseline averages {bps(fixed['net_bps'])} net bps.")
+    if break_even is not None:
+        paper.p(f"At the same trade times and size, the depth-adjusted edge implies a "
+                f"break-even taker fee of about {break_even:.2f} bps per fill. This is "
+                f"well below the 10 bps base fee in this replay.")
     rejects = base["rejected"]
     paper.p(f"In the DeepLOB base scenario, {rejects['gap_or_end']:,} eligible signals "
             f"were too close to a gap or boundary, {rejects['entry_depth']:,} could not "
