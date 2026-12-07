@@ -112,7 +112,7 @@ def score_rows(models):
 def class_rows(metrics):
     return [["Class", "Prec.", "Recall", "F1", "Support"]] + [
         [label.title(), pct(row["precision"]), pct(row["recall"]), pct(row["f1-score"]),
-         f"{row['support']:,}"] for label, row in metrics["classes"].items()
+         f"{int(row['support']):,}"] for label, row in metrics["classes"].items()
     ]
 
 
@@ -122,11 +122,18 @@ def compare(models, first, second):
     return f"{100 * (left - right):+.1f} pp"
 
 
-def seed_rows(dataset):
-    rows = [["Model", "Runs", "Mean F1", "SD (pp)"]]
+def seeds(dataset):
+    all_scores = {}
     for model in ("lstm_only", "cnn_only", "deeplob"):
-        scores = [read(p)["test"]["macro_f1"]
-                  for p in sorted((ROOT / dataset).glob(f"{model}_h10_s*.json"))]
+        runs = (read(path) for path in (ROOT / dataset).glob(f"{model}_h10_s*.json"))
+        all_scores[model] = {run["config"]["seed"]: run["test"]["macro_f1"] for run in runs}
+    return all_scores
+
+
+def seed_rows(all_scores):
+    rows = [["Model", "Runs", "Mean F1", "SD (pp)"]]
+    for model, by_seed in all_scores.items():
+        scores = list(by_seed.values())
         rows.append([MODELS[model], len(scores), pct(mean(scores)),
                      f"{100 * stdev(scores):.2f}" if len(scores) > 1 else "—"])
     return rows
@@ -310,7 +317,7 @@ def render():
         weakest = min(metrics["classes"], key=lambda label: metrics["classes"][label]["f1-score"])
         row = metrics["classes"][weakest]
         paper.p(f"The weakest class is <b>{weakest}</b> with {pct(row['f1-score'])} F1 "
-                f"from {f'{row[chr(115) + chr(117) + chr(112) + chr(112) + chr(111) + chr(114) + chr(116)]:,}'} "
+                f"from {int(row['support']):,} "
                 f"true windows. The session table tests whether the pooled result hides "
                 f"a drop on one of the held-out days.")
     paper.finish()
@@ -375,24 +382,27 @@ def render():
             "stock-day windows, strided evaluation, and a shorter optimization budget. The "
             "authors describe z-score inputs in the paper and use decimal precision in their "
             "released demo. Our measured gap reflects the combined protocol differences.")
+    paper.p(f"The full model's difference from CNN-only was "
+            f"{compare(fi, 'deeplob', 'cnn_only')} on FI-2010 and "
+            f"{compare(crypto, 'deeplob', 'cnn_only')} on BTC/USDT. In this crypto sample the "
+            f"extra recurrence contributed little to pooled macro F1.")
     paper.p("The ablations change model capacity and the sequence readout. A performance "
             "difference therefore measures the effect of replacing that component in this "
             "setup. The decoder and parameter budget are not matched independently.")
-    paper.table(seed_rows("fi2010"), [81, 40, 60, 60])
+    scores = seeds("fi2010")
+    paper.table(seed_rows(scores), [81, 40, 60, 60])
     paper.caption("Table VIII. FI-2010 ablation robustness across completed seeds. "
                   "SD is sample standard deviation in percentage points.")
+    matched = sorted(scores["deeplob"].keys() & scores["cnn_only"].keys())
+    deltas = [100 * (scores["deeplob"][seed] - scores["cnn_only"][seed]) for seed in matched]
+    if len(deltas) > 1:
+        paper.p(f"Across {len(deltas)} matched seeds, the full model's macro F1 difference "
+                f"from CNN-only ranged from {min(deltas):+.2f} to {max(deltas):+.2f} percentage "
+                f"points. This range shows how much the comparison varied across starts.")
     paper.p("FI-2010 represents five instruments over ten trading days. Crypto adds one pair "
             "on one venue over one week. Overlapping labels and nearby market events are "
             "dependent. We provide day-level metrics and seed variation where measured, "
             "without treating per-window scores as independent estimates.")
-    paper.h("Verification and reproducibility")
-    paper.p("The data manifests pin archive identities and include counts by day. Synthetic "
-            "tests cover split boundaries, final-input alignment, missing classes, and the "
-            "book update rules. A deterministic execution fixture verifies depth-weighted "
-            "prices, fee deductions, delay, and non-overlapping positions.")
-    paper.p("We save validation-selected training history, test confusion matrices, and metrics "
-            "for each stock-market day or crypto UTC day. Prediction arrays and checkpoints "
-            "can be regenerated with pinned dependencies and the same seed and device.")
     paper.column(1, start)
     paper.h("VI. Conclusion")
     paper.p(f"DeepLOB reached {pct(ft['macro_f1'])} FI-2010 macro F1 and "
@@ -423,6 +433,14 @@ def render():
         paper.caption(f'[{i}] <link href="{link}">{ref}</link>')
     paper.caption('<link href="https://github.com/bheemstar-jpg/deeplob-order-book-prediction" '
                   'color="#0d7665">Project repository and reproducibility instructions</link>')
+    paper.h("Verification and reproducibility")
+    paper.p("The data manifests pin archive identities and include counts by day. Synthetic "
+            "tests cover split boundaries, final-input alignment, missing classes, and the "
+            "book update rules. A deterministic execution fixture verifies depth-weighted "
+            "prices, fee deductions, delay, and non-overlapping positions.")
+    paper.p("We save validation-selected training history, test confusion matrices, and metrics "
+            "for each stock-market day or crypto UTC day. Prediction arrays and checkpoints "
+            "can be regenerated with pinned dependencies and the same seed and device.")
     paper.finish()
     paper.pdf.save()
 

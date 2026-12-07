@@ -49,6 +49,28 @@ The replay studies a 0.01 BTC long position on a qualifying up signal, enters af
 
 ## Results and deliverables
 
+**DeepLOB reached 69.55% macro F1 on FI-2010 and 49.20% on Bybit BTC/USDT.**
+The CNN-only comparison was 2.52 percentage points lower on FI-2010 and 0.32 points lower on Bybit.
+The FI-2010 protocol follows the published holdout days with a separate day-7 validation set, purged stock-day windows, decimal-precision data, and a shorter training budget.
+
+| Model | FI-2010 macro F1 | Bybit macro F1 |
+| --- | ---: | ---: |
+| Majority class | 27.60% | 19.45% |
+| Logistic regression | 39.40% | 43.51% |
+| MLP | 27.60% | 44.89% |
+| LSTM-only | 58.07% | 45.54% |
+| CNN-only | 67.03% | 48.88% |
+| DeepLOB | 69.55% | 49.20% |
+
+All models use matching held-out windows for seed 42. Across three FI-2010 seeds, DeepLOB averaged 69.46% macro F1 against 67.52% for CNN-only. The matched gains ranged from 0.61 to 2.69 percentage points. [FI-2010 run records](results/fi2010) include the repeated ablation seeds. [Bybit run records](results/crypto) include per-class and daily results.
+
+The long-only DeepLOB replay closed 2,689 positions. It averaged **+0.43 bps at midpoint**, **+0.39 bps after bid/ask and depth**, and **−19.62 bps after the VIP 0 spot taker fee**. At the same fills, the pre-fee edge implies a break-even rate of about **0.19 bps per fill**. The [replay output](results/crypto/replay.json) also records the fixed-interval, logistic, and no-trade comparators and the sensitivity runs.
+
+![Mean gross and net returns at each stage of the execution replay](docs/cost-stages.png)
+
+- [Six-page report](deliverables/order-book-price-prediction.pdf)
+- [Three-minute presentation](deliverables/order-book-price-prediction.mp4) · [Captions](deliverables/order-book-price-prediction.srt) · [Transcript](deliverables/transcript.md)
+
 `results/fi2010/` and `results/crypto/` contain metrics and run settings. Re-executing the training commands regenerates checkpoints and probability arrays used by the replay. The source code for the paper, charts, and video is in `src/report.py`, `src/figures.py`, and `src/video.py`.
 
 ```sh

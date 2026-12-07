@@ -89,7 +89,17 @@ def plot_costs(replay):
         if row["trades"]:
             ax.plot(range(4), [row[s] for s in stages], "o-", color=color, lw=2,
                     label=f"{labels[name]} ({row['trades']:,} trades)")
+    focus = replay["strategies"]["deeplob"]["scenarios"]["base"]
+    if focus["trades"]:
+        for i, stage in enumerate(stages):
+            value = focus[stage]
+            offset = (0, 9) if i < 3 else (-8, 11)
+            ax.annotate(f"{value:+.2f}", (i, value), xytext=offset,
+                        textcoords="offset points", ha="center", color=GREEN,
+                        fontsize=10, fontweight="bold")
     ax.axhline(0, color=INK, lw=.7)
+    low, high = ax.get_ylim()
+    ax.set_ylim(low, high + (high - low) * .06)
     ax.set(xticks=range(4), xticklabels=("Midpoint", "Bid/ask", "Depth", "After fees"),
            ylabel="Mean bps per closed trade")
     ax.legend(loc="lower left", frameon=False, fontsize=9)

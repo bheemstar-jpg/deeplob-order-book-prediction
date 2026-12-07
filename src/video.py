@@ -9,7 +9,7 @@ import imageio_ffmpeg
 import matplotlib
 from PIL import Image, ImageDraw, ImageFont
 
-from src.figures import MODELS, OUTPUT, generate
+from src.figures import OUTPUT, generate
 
 WIDTH, HEIGHT = 1280, 720
 FG, BG, TEAL, LIGHT, MUTED = "#162a2d", "#f4f8f6", "#0d7665", "#e0eee9", "#4c6262"
@@ -60,7 +60,6 @@ def spoken_bps(value):
 
 def scenes(experiments, replay):
     fi, crypto = (experiments[name]["deeplob"]["test"] for name in ("fi2010", "crypto"))
-    best = max(experiments["crypto"], key=lambda k: experiments["crypto"][k]["test"]["macro_f1"])
     trades = replay["strategies"]["deeplob"]["scenarios"]["base"]
     gross, net = trades["gross_bps"], trades["net_bps"]
     if trades["trades"]:
@@ -94,8 +93,9 @@ def scenes(experiments, replay):
          f"On F I twenty ten, Deep L O B achieved {fi['macro_f1'] * 100:.1f} percent macro F one. "
          "Macro F one gives equal weight to up, flat, and down. We compared a majority-class model, "
          "logistic regression, and a multilayer perceptron, then removed each of the two major components. "
-         f"On Bybit, Deep L O B scored {crypto['macro_f1'] * 100:.1f} percent, and "
-         f"{MODELS[best]} had the highest score in this run."),
+         f"On Bybit, Deep L O B scored {crypto['macro_f1'] * 100:.1f} percent, "
+         f"close to the C N N only model's "
+         f"{experiments['crypto']['cnn_only']['test']['macro_f1'] * 100:.1f} percent."),
         (27, "How the replay models a trade", "Execution rules",
          [("Entry", "Next book", "Buy 0.01 BTC on an up signal"),
           ("Exit", "5 seconds", "Sell using visible bid depth"),
