@@ -83,7 +83,7 @@ def summarize(trades, rejected, valid_seconds, spread_cut):
 
 
 def run(path, results, output, seed):
-    (train, val, test), metadata = crypto_splits(path)
+    (_, val, test), metadata = crypto_splits(path)
     fee = metadata["fee_bps"]
     spread_cut = 2 * metadata["flat_band_bps"]
     valid_seconds = sum(len(seg.books) for seg in test) * GRID_US / 1e6
@@ -107,8 +107,8 @@ def run(path, results, output, seed):
                             threshold)
     groups, indices = reference
     # A signal every 10 seconds on the evaluation grid, with a time-only phase.
-    fixed = np.array([(i - indices[np.flatnonzero(groups == g)[0]]) % 40 == 0
-                      for g, i in zip(groups, indices)])
+    _, first, inverse = np.unique(groups, return_index=True, return_inverse=True)
+    fixed = (indices - indices[first][inverse]) % 40 == 0
     strategies["fixed_interval"] = (groups, indices, fixed, None)
     strategies["no_trade"] = (groups, indices, np.zeros(len(groups), dtype=bool), None)
     payload = {"metadata": metadata, "base_fee_bps": fee, "size_btc": SIZE,

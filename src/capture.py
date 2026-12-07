@@ -12,7 +12,7 @@ def levels(side, reverse=False):
 
 
 def checksum(asks, bids):
-    fields = (str(value).replace(".", "").lstrip("0")
+    fields = (format(value, "f").replace(".", "").lstrip("0")
               for pair in asks + bids for value in pair)
     return zlib.crc32("".join(fields).encode())
 
