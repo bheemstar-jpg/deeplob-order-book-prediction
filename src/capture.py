@@ -31,10 +31,12 @@ def capture(output, hours):
     from websockets.sync.client import connect
     from websockets.exceptions import ConnectionClosed
 
-    stop = time.monotonic() + hours * 3600
+    duration = hours * 3600
+    stop = time.monotonic() + duration
+    started = False
     subscription = {"method": "subscribe", "params": {
         "channel": "book", "symbol": ["BTC/USD"], "depth": 10, "snapshot": True}}
-    with output.open("a", buffering=1) as stream:
+    with output.open("x", buffering=1) as stream:
         while time.monotonic() < stop:
             session = time.time_ns()
             asks, bids = {}, {}
@@ -66,6 +68,10 @@ def capture(output, hours):
                             if checksum(a, b) != row["checksum"]:
                                 raise ValueError("Order book checksum mismatch")
                             if len(a) == len(b) == 10:
+                                if not started:
+                                    # Preparation needs an update after the final grid boundary.
+                                    stop = time.monotonic() + duration + 15
+                                    started = True
                                 values = [float(v) for ask, bid in zip(a, b) for v in ask + bid]
                                 stream.write(json.dumps([arrival, session, values]) + "\n")
                                 last_book = time.monotonic()
@@ -79,4 +85,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--hours", type=float, default=72)
     args = parser.parse_args()
+    if args.hours <= 0:
+        parser.error("--hours must be positive")
     capture(args.output, args.hours)
