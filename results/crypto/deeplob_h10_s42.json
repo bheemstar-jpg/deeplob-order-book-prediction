@@ -1,0 +1,335 @@
+{
+  "config": {
+    "dataset": "crypto",
+    "data": "data",
+    "variant": "DecPre",
+    "horizon": 10,
+    "model": "deeplob",
+    "epochs": 8,
+    "patience": 3,
+    "batch": 64,
+    "lr": 0.001,
+    "balanced": false,
+    "seed": 42,
+    "train_stride": 30,
+    "eval_stride": 20,
+    "device": "mps",
+    "threads": 4,
+    "out": "results"
+  },
+  "metadata": {
+    "venue": "Bybit",
+    "symbol": "BTC/USDT",
+    "fee_bps": 10,
+    "grid_ms": 250,
+    "lookahead_steps": 20,
+    "split_utc": [
+      "2026-11-27T00:00:00+00:00",
+      "2026-12-01T00:00:00+00:00",
+      "2026-12-02T00:00:00+00:00",
+      "2026-12-04T00:00:00+00:00"
+    ],
+    "durations_seconds": [
+      345600,
+      86400,
+      172800
+    ],
+    "sampled_rows": [
+      1382360,
+      345572,
+      691172
+    ],
+    "segments": [
+      6,
+      2,
+      4
+    ],
+    "archives": {
+      "2026-11-27": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-27_BTCUSDT_ob200.data.zip",
+        "sha256": "bad4d8fdb89d76518b9cb906fbbf2baa61c386854f96faeb452f6237b2ebe591",
+        "messages": 813896,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-11-28": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-28_BTCUSDT_ob200.data.zip",
+        "sha256": "77b902e8efbfdd85baf285562c00744d6b8e9771fb44ddd1c9afdf6ed4af8ef6",
+        "messages": 765029,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345587
+      },
+      "2026-11-29": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-29_BTCUSDT_ob200.data.zip",
+        "sha256": "4244a928eb2b69b0bdf34495668a0696fc7d5a16a897273bcca80d14ffb81dc3",
+        "messages": 758010,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-11-30": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-30_BTCUSDT_ob200.data.zip",
+        "sha256": "11e2a51b4095b86fae2125a4e92c2c863219f4383a69a40963d2d275a6c024a5",
+        "messages": 817927,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-12-01": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-01_BTCUSDT_ob200.data.zip",
+        "sha256": "f01243b11f80f0807319e9e315fa6bae135b161303c28802a2ea2264d7065690",
+        "messages": 827949,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345572
+      },
+      "2026-12-02": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-02_BTCUSDT_ob200.data.zip",
+        "sha256": "2cf2058b761c9ecc96cba09758ff19cb27bf36cd02ebfa9008c6d119acb7dea5",
+        "messages": 815118,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-12-03": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-03_BTCUSDT_ob200.data.zip",
+        "sha256": "1ffec01481ed1954c86b1f9daf483d7dd31f7a2ccce8d47648a511dabd274fac",
+        "messages": 858260,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345581
+      }
+    },
+    "flat_band_bps": 0.008378725076312994
+  },
+  "device": "mps",
+  "parameters": 143907,
+  "best_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.0064946413040161,
+      "val_macro_f1": 0.4508568217907832,
+      "seconds": 66.75351729092654
+    },
+    {
+      "epoch": 2,
+      "loss": 0.977048397064209,
+      "val_macro_f1": 0.46201766223437185,
+      "seconds": 69.09646825003438
+    },
+    {
+      "epoch": 3,
+      "loss": 0.9683954119682312,
+      "val_macro_f1": 0.45607384265936274,
+      "seconds": 78.70378908305429
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9630436301231384,
+      "val_macro_f1": 0.47444520934393436,
+      "seconds": 102.50994787493255
+    },
+    {
+      "epoch": 5,
+      "loss": 0.9622802138328552,
+      "val_macro_f1": 0.48056149371670553,
+      "seconds": 103.79733950004447
+    },
+    {
+      "epoch": 6,
+      "loss": 0.9575154781341553,
+      "val_macro_f1": 0.4635294282298765,
+      "seconds": 99.45302741706837
+    },
+    {
+      "epoch": 7,
+      "loss": 0.9562771320343018,
+      "val_macro_f1": 0.47266294133481984,
+      "seconds": 100.11180537496693
+    },
+    {
+      "epoch": 8,
+      "loss": 0.9540166258811951,
+      "val_macro_f1": 0.4771818579625859,
+      "seconds": 96.57900662499014
+    }
+  ],
+  "train_samples": 46057,
+  "validation": {
+    "accuracy": 0.4885337039610841,
+    "macro_f1": 0.48056149371670553,
+    "weighted_f1": 0.4930173484770917,
+    "classes": {
+      "up": {
+        "precision": 0.5456919060052219,
+        "recall": 0.49962647542208277,
+        "f1-score": 0.5216441775212541,
+        "support": 6693.0
+      },
+      "flat": {
+        "precision": 0.3513201002119869,
+        "recall": 0.49524585710404784,
+        "f1-score": 0.41104847801578354,
+        "support": 3681.0
+      },
+      "down": {
+        "precision": 0.5493194421105696,
+        "recall": 0.4741804467653032,
+        "f1-score": 0.508991825613079,
+        "support": 6894.0
+      }
+    },
+    "confusion": [
+      [
+        3344,
+        1549,
+        1800
+      ],
+      [
+        976,
+        1823,
+        882
+      ],
+      [
+        1808,
+        1817,
+        3269
+      ]
+    ],
+    "samples": 17268
+  },
+  "test": {
+    "accuracy": 0.5068187740683904,
+    "macro_f1": 0.4919823757986836,
+    "weighted_f1": 0.5072064562642824,
+    "classes": {
+      "up": {
+        "precision": 0.5196829590488772,
+        "recall": 0.5530329654881563,
+        "f1-score": 0.535839547791739,
+        "support": 14227.0
+      },
+      "flat": {
+        "precision": 0.4088700830590816,
+        "recall": 0.4552434130169255,
+        "f1-score": 0.4308124174372523,
+        "support": 5731.0
+      },
+      "down": {
+        "precision": 0.5398740012292563,
+        "recall": 0.48199464983880924,
+        "f1-score": 0.5092951621670593,
+        "support": 14579.0
+      }
+    },
+    "confusion": [
+      [
+        7868,
+        1750,
+        4609
+      ],
+      [
+        1742,
+        2609,
+        1380
+      ],
+      [
+        5530,
+        2022,
+        7027
+      ]
+    ],
+    "samples": 34537
+  },
+  "by_group": {
+    "2026-12-02": {
+      "accuracy": 0.5,
+      "macro_f1": 0.49728043949991063,
+      "weighted_f1": 0.5017655819653715,
+      "classes": {
+        "up": {
+          "precision": 0.5371327090732967,
+          "recall": 0.5233600755073148,
+          "f1-score": 0.5301569596048124,
+          "support": 6357.0
+        },
+        "flat": {
+          "precision": 0.4116184046899982,
+          "recall": 0.5027120850509872,
+          "f1-score": 0.4526274663020121,
+          "support": 4609.0
+        },
+        "down": {
+          "precision": 0.549073564483581,
+          "recall": 0.47447685478757134,
+          "f1-score": 0.5090568925929075,
+          "support": 6308.0
+        }
+      },
+      "confusion": [
+        [
+          3327,
+          1536,
+          1494
+        ],
+        [
+          1328,
+          2317,
+          964
+        ],
+        [
+          1539,
+          1776,
+          2993
+        ]
+      ],
+      "samples": 17274
+    },
+    "2026-12-03": {
+      "accuracy": 0.5136418930660951,
+      "macro_f1": 0.45372861171086837,
+      "weighted_f1": 0.5105678165761264,
+      "classes": {
+        "up": {
+          "precision": 0.50760116253074,
+          "recall": 0.5770012706480305,
+          "f1-score": 0.540080875356803,
+          "support": 7870.0
+        },
+        "flat": {
+          "precision": 0.3882978723404255,
+          "recall": 0.26024955436720143,
+          "f1-score": 0.31163287086446106,
+          "support": 1122.0
+        },
+        "down": {
+          "precision": 0.5332452081956378,
+          "recall": 0.4877282069882723,
+          "f1-score": 0.5094720889113412,
+          "support": 8271.0
+        }
+      },
+      "confusion": [
+        [
+          4541,
+          214,
+          3115
+        ],
+        [
+          414,
+          292,
+          416
+        ],
+        [
+          3991,
+          246,
+          4034
+        ]
+      ],
+      "samples": 17263
+    }
+  }
+}

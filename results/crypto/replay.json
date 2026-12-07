@@ -1,0 +1,614 @@
+{
+  "metadata": {
+    "venue": "Bybit",
+    "symbol": "BTC/USDT",
+    "fee_bps": 10,
+    "grid_ms": 250,
+    "lookahead_steps": 20,
+    "split_utc": [
+      "2026-11-27T00:00:00+00:00",
+      "2026-12-01T00:00:00+00:00",
+      "2026-12-02T00:00:00+00:00",
+      "2026-12-04T00:00:00+00:00"
+    ],
+    "durations_seconds": [
+      345600,
+      86400,
+      172800
+    ],
+    "sampled_rows": [
+      1382360,
+      345572,
+      691172
+    ],
+    "segments": [
+      6,
+      2,
+      4
+    ],
+    "archives": {
+      "2026-11-27": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-27_BTCUSDT_ob200.data.zip",
+        "sha256": "bad4d8fdb89d76518b9cb906fbbf2baa61c386854f96faeb452f6237b2ebe591",
+        "messages": 813896,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-11-28": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-28_BTCUSDT_ob200.data.zip",
+        "sha256": "77b902e8efbfdd85baf285562c00744d6b8e9771fb44ddd1c9afdf6ed4af8ef6",
+        "messages": 765029,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345587
+      },
+      "2026-11-29": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-29_BTCUSDT_ob200.data.zip",
+        "sha256": "4244a928eb2b69b0bdf34495668a0696fc7d5a16a897273bcca80d14ffb81dc3",
+        "messages": 758010,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-11-30": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-30_BTCUSDT_ob200.data.zip",
+        "sha256": "11e2a51b4095b86fae2125a4e92c2c863219f4383a69a40963d2d275a6c024a5",
+        "messages": 817927,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-12-01": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-01_BTCUSDT_ob200.data.zip",
+        "sha256": "f01243b11f80f0807319e9e315fa6bae135b161303c28802a2ea2264d7065690",
+        "messages": 827949,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345572
+      },
+      "2026-12-02": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-02_BTCUSDT_ob200.data.zip",
+        "sha256": "2cf2058b761c9ecc96cba09758ff19cb27bf36cd02ebfa9008c6d119acb7dea5",
+        "messages": 815118,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-12-03": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-03_BTCUSDT_ob200.data.zip",
+        "sha256": "1ffec01481ed1954c86b1f9daf483d7dd31f7a2ccce8d47648a511dabd274fac",
+        "messages": 858260,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345581
+      }
+    },
+    "flat_band_bps": 0.008378725076312994
+  },
+  "base_fee_bps": 10,
+  "size_btc": 0.01,
+  "spread_cut_bps": 0.01675745015262599,
+  "strategies": {
+    "logreg": {
+      "threshold": 0.55,
+      "scenarios": {
+        "base": {
+          "trades": 7826,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 4,
+            "unresolved_exit": 0,
+            "delayed_exit": 2
+          },
+          "gross_bps": 0.08834623724974025,
+          "spread_only_bps": 0.051060312632472404,
+          "depth_only_bps": 0.0214071736916192,
+          "net_bps": -19.97868107498127,
+          "exposure_fraction": 0.22645882645709028,
+          "profitable_fraction": 0.008305647840531562,
+          "spread_regimes": {
+            "tight": {
+              "trades": 1678,
+              "net_bps": -19.782885439656955
+            },
+            "wide": {
+              "trades": 6148,
+              "net_bps": -20.03212041721846
+            }
+          }
+        },
+        "delay_1s": {
+          "trades": 7824,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 4,
+            "unresolved_exit": 0,
+            "delayed_exit": 2
+          },
+          "gross_bps": 0.06978258317616881,
+          "spread_only_bps": 0.03039636077295258,
+          "depth_only_bps": -0.00024397592044043576,
+          "net_bps": -20.000312266289686,
+          "exposure_fraction": 0.2264009537423391,
+          "profitable_fraction": 0.008563394683026585,
+          "spread_regimes": {
+            "tight": {
+              "trades": 1673,
+              "net_bps": -19.86929391949822
+            },
+            "wide": {
+              "trades": 6151,
+              "net_bps": -20.035947722993015
+            }
+          }
+        },
+        "size_10x": {
+          "trades": 7712,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 176,
+            "unresolved_exit": 0,
+            "delayed_exit": 147
+          },
+          "gross_bps": 0.00941409096719337,
+          "spread_only_bps": -0.027248482368369947,
+          "depth_only_bps": -0.17351336171435747,
+          "net_bps": -20.173518096346847,
+          "exposure_fraction": 0.2234291898398662,
+          "profitable_fraction": 0.006613070539419087,
+          "spread_regimes": {
+            "tight": {
+              "trades": 1665,
+              "net_bps": -19.805262593918602
+            },
+            "wide": {
+              "trades": 6047,
+              "net_bps": -20.274914724682056
+            }
+          }
+        },
+        "lower_fee": {
+          "trades": 7826,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 4,
+            "unresolved_exit": 0,
+            "delayed_exit": 2
+          },
+          "gross_bps": 0.08834623724974025,
+          "spread_only_bps": 0.051060312632472404,
+          "depth_only_bps": 0.0214071736916192,
+          "net_bps": -4.978614888476604,
+          "exposure_fraction": 0.22645882645709028,
+          "profitable_fraction": 0.10912343470483005,
+          "spread_regimes": {
+            "tight": {
+              "trades": 1678,
+              "net_bps": -4.7827071534640355
+            },
+            "wide": {
+              "trades": 6148,
+              "net_bps": -5.032084826562338
+            }
+          }
+        },
+        "no_fee": {
+          "trades": 7826,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 4,
+            "unresolved_exit": 0,
+            "delayed_exit": 2
+          },
+          "gross_bps": 0.08834623724974025,
+          "spread_only_bps": 0.051060312632472404,
+          "depth_only_bps": 0.0214071736916192,
+          "net_bps": 0.0214071736916192,
+          "exposure_fraction": 0.22645882645709028,
+          "profitable_fraction": 0.4785330948121646,
+          "spread_regimes": {
+            "tight": {
+              "trades": 1678,
+              "net_bps": 0.2173522752669373
+            },
+            "wide": {
+              "trades": 6148,
+              "net_bps": -0.03207296301029747
+            }
+          }
+        }
+      }
+    },
+    "deeplob": {
+      "threshold": 0.55,
+      "scenarios": {
+        "base": {
+          "trades": 2689,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 1,
+            "unresolved_exit": 0,
+            "delayed_exit": 1
+          },
+          "gross_bps": 0.42990857749811556,
+          "spread_only_bps": 0.4047173804898307,
+          "depth_only_bps": 0.38511040415839026,
+          "net_bps": -19.615325485904705,
+          "exposure_fraction": 0.07781131180082526,
+          "profitable_fraction": 0.003718854592785422,
+          "spread_regimes": {
+            "tight": {
+              "trades": 775,
+              "net_bps": -19.544739085585935
+            },
+            "wide": {
+              "trades": 1914,
+              "net_bps": -19.643906708604312
+            }
+          }
+        },
+        "delay_1s": {
+          "trades": 2690,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 0,
+            "unresolved_exit": 0,
+            "delayed_exit": 1
+          },
+          "gross_bps": 0.2902425666683028,
+          "spread_only_bps": 0.26544288033371427,
+          "depth_only_bps": 0.2478353523481899,
+          "net_bps": -19.75245473364505,
+          "exposure_fraction": 0.07784024815820086,
+          "profitable_fraction": 0.0052044609665427505,
+          "spread_regimes": {
+            "tight": {
+              "trades": 778,
+              "net_bps": -19.653925490459073
+            },
+            "wide": {
+              "trades": 1912,
+              "net_bps": -19.792546653728053
+            }
+          }
+        },
+        "size_10x": {
+          "trades": 2620,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 80,
+            "unresolved_exit": 0,
+            "delayed_exit": 28
+          },
+          "gross_bps": 0.4250366136701485,
+          "spread_only_bps": 0.39982329542817396,
+          "depth_only_bps": 0.30120128287824666,
+          "net_bps": -19.69925317052475,
+          "exposure_fraction": 0.07587257585666086,
+          "profitable_fraction": 0.003816793893129771,
+          "spread_regimes": {
+            "tight": {
+              "trades": 759,
+              "net_bps": -19.564277980094236
+            },
+            "wide": {
+              "trades": 1861,
+              "net_bps": -19.75430216006626
+            }
+          }
+        },
+        "lower_fee": {
+          "trades": 2689,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 1,
+            "unresolved_exit": 0,
+            "delayed_exit": 1
+          },
+          "gross_bps": 0.42990857749811556,
+          "spread_only_bps": 0.4047173804898307,
+          "depth_only_bps": 0.38511040415839026,
+          "net_bps": -4.614998568357382,
+          "exposure_fraction": 0.07781131180082526,
+          "profitable_fraction": 0.06284864261807363,
+          "spread_regimes": {
+            "tight": {
+              "trades": 775,
+              "net_bps": -4.5443813315692
+            },
+            "wide": {
+              "trades": 1914,
+              "net_bps": -4.6435922770882305
+            }
+          }
+        },
+        "no_fee": {
+          "trades": 2689,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 1,
+            "unresolved_exit": 0,
+            "delayed_exit": 1
+          },
+          "gross_bps": 0.42990857749811556,
+          "spread_only_bps": 0.4047173804898307,
+          "depth_only_bps": 0.38511040415839026,
+          "net_bps": 0.38511040415839026,
+          "exposure_fraction": 0.07781131180082526,
+          "profitable_fraction": 0.559687616214206,
+          "spread_regimes": {
+            "tight": {
+              "trades": 775,
+              "net_bps": 0.45573791976971306
+            },
+            "wide": {
+              "trades": 1914,
+              "net_bps": 0.35651253341712835
+            }
+          }
+        }
+      }
+    },
+    "fixed_interval": {
+      "threshold": null,
+      "scenarios": {
+        "base": {
+          "trades": 17267,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 3,
+            "unresolved_exit": 0,
+            "delayed_exit": 8
+          },
+          "gross_bps": -0.016932858930293136,
+          "spread_only_bps": -0.04527884961576593,
+          "depth_only_bps": -0.0642494686108167,
+          "net_bps": -20.064231671666146,
+          "exposure_fraction": 0.4996571041650993,
+          "profitable_fraction": 0.00440145943128511,
+          "spread_regimes": {
+            "tight": {
+              "trades": 5483,
+              "net_bps": -20.0178124814701
+            },
+            "wide": {
+              "trades": 11784,
+              "net_bps": -20.085830145855297
+            }
+          }
+        },
+        "delay_1s": {
+          "trades": 17265,
+          "rejected": {
+            "gap_or_end": 1,
+            "entry_depth": 4,
+            "unresolved_exit": 0,
+            "delayed_exit": 1
+          },
+          "gross_bps": -0.007395277187871471,
+          "spread_only_bps": -0.03713587885919193,
+          "depth_only_bps": -0.057634848127573204,
+          "net_bps": -20.057624868441444,
+          "exposure_fraction": 0.49958765690739787,
+          "profitable_fraction": 0.004170286707211121,
+          "spread_regimes": {
+            "tight": {
+              "trades": 5483,
+              "net_bps": -20.024943805561712
+            },
+            "wide": {
+              "trades": 11782,
+              "net_bps": -20.072833684242624
+            }
+          }
+        },
+        "size_10x": {
+          "trades": 17061,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 209,
+            "unresolved_exit": 0,
+            "delayed_exit": 246
+          },
+          "gross_bps": -0.044879055149620734,
+          "spread_only_bps": -0.07252748142009496,
+          "depth_only_bps": -0.15907675743162772,
+          "net_bps": -20.159025621289963,
+          "exposure_fraction": 0.4941447280850497,
+          "profitable_fraction": 0.0035754058964890686,
+          "spread_regimes": {
+            "tight": {
+              "trades": 5468,
+              "net_bps": -20.03335454823891
+            },
+            "wide": {
+              "trades": 11593,
+              "net_bps": -20.218300134137646
+            }
+          }
+        },
+        "lower_fee": {
+          "trades": 17267,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 3,
+            "unresolved_exit": 0,
+            "delayed_exit": 8
+          },
+          "gross_bps": -0.016932858930293136,
+          "spread_only_bps": -0.04527884961576593,
+          "depth_only_bps": -0.0642494686108167,
+          "net_bps": -5.06424501937465,
+          "exposure_fraction": 0.4996571041650993,
+          "profitable_fraction": 0.06967046968205247,
+          "spread_regimes": {
+            "tight": {
+              "trades": 5483,
+              "net_bps": -5.01781263342189
+            },
+            "wide": {
+              "trades": 11784,
+              "net_bps": -5.085849633442791
+            }
+          }
+        },
+        "no_fee": {
+          "trades": 17267,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 3,
+            "unresolved_exit": 0,
+            "delayed_exit": 8
+          },
+          "gross_bps": -0.016932858930293136,
+          "spread_only_bps": -0.04527884961576593,
+          "depth_only_bps": -0.0642494686108167,
+          "net_bps": -0.0642494686108167,
+          "exposure_fraction": 0.4996571041650993,
+          "profitable_fraction": 0.40910407134997395,
+          "spread_regimes": {
+            "tight": {
+              "trades": 5483,
+              "net_bps": -0.01781268407248836
+            },
+            "wide": {
+              "trades": 11784,
+              "net_bps": -0.08585612930528838
+            }
+          }
+        }
+      }
+    },
+    "no_trade": {
+      "threshold": null,
+      "scenarios": {
+        "base": {
+          "trades": 0,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 0,
+            "unresolved_exit": 0,
+            "delayed_exit": 0
+          },
+          "gross_bps": null,
+          "spread_only_bps": null,
+          "depth_only_bps": null,
+          "net_bps": null,
+          "exposure_fraction": 0.0,
+          "profitable_fraction": null,
+          "spread_regimes": {
+            "tight": {
+              "trades": 0,
+              "net_bps": null
+            },
+            "wide": {
+              "trades": 0,
+              "net_bps": null
+            }
+          }
+        },
+        "delay_1s": {
+          "trades": 0,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 0,
+            "unresolved_exit": 0,
+            "delayed_exit": 0
+          },
+          "gross_bps": null,
+          "spread_only_bps": null,
+          "depth_only_bps": null,
+          "net_bps": null,
+          "exposure_fraction": 0.0,
+          "profitable_fraction": null,
+          "spread_regimes": {
+            "tight": {
+              "trades": 0,
+              "net_bps": null
+            },
+            "wide": {
+              "trades": 0,
+              "net_bps": null
+            }
+          }
+        },
+        "size_10x": {
+          "trades": 0,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 0,
+            "unresolved_exit": 0,
+            "delayed_exit": 0
+          },
+          "gross_bps": null,
+          "spread_only_bps": null,
+          "depth_only_bps": null,
+          "net_bps": null,
+          "exposure_fraction": 0.0,
+          "profitable_fraction": null,
+          "spread_regimes": {
+            "tight": {
+              "trades": 0,
+              "net_bps": null
+            },
+            "wide": {
+              "trades": 0,
+              "net_bps": null
+            }
+          }
+        },
+        "lower_fee": {
+          "trades": 0,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 0,
+            "unresolved_exit": 0,
+            "delayed_exit": 0
+          },
+          "gross_bps": null,
+          "spread_only_bps": null,
+          "depth_only_bps": null,
+          "net_bps": null,
+          "exposure_fraction": 0.0,
+          "profitable_fraction": null,
+          "spread_regimes": {
+            "tight": {
+              "trades": 0,
+              "net_bps": null
+            },
+            "wide": {
+              "trades": 0,
+              "net_bps": null
+            }
+          }
+        },
+        "no_fee": {
+          "trades": 0,
+          "rejected": {
+            "gap_or_end": 0,
+            "entry_depth": 0,
+            "unresolved_exit": 0,
+            "delayed_exit": 0
+          },
+          "gross_bps": null,
+          "spread_only_bps": null,
+          "depth_only_bps": null,
+          "net_bps": null,
+          "exposure_fraction": 0.0,
+          "profitable_fraction": null,
+          "spread_regimes": {
+            "tight": {
+              "trades": 0,
+              "net_bps": null
+            },
+            "wide": {
+              "trades": 0,
+              "net_bps": null
+            }
+          }
+        }
+      }
+    }
+  }
+}
