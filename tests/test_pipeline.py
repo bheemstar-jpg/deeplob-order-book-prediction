@@ -1,10 +1,12 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 
-from src.bybit import Side
+from src.bybit import Side, day_book
 from src.costs import fill, replay
 from src.crypto import GRID_US, sample_segment
 from src.data import Segment, WindowDataset, fi2010_splits, fit_zscore
@@ -54,6 +56,26 @@ class PipelineTest(unittest.TestCase):
         bids.apply([("99", "1"), ("102", "3"), ("101", "2")])
         bids.apply([("102", "0"), ("101", "7")])
         self.assertEqual(bids.best(), [(101., 7.), (99., 1.)])
+
+    def test_archive_requires_a_new_snapshot_after_a_sequence_gap(self):
+        messages = []
+        for i in range(270):
+            full = i in (0, 140)
+            asks = [[str(101 + level), "1"] for level in range(10)] if full else []
+            bids = [[str(99 - level), "1"] for level in range(10)] if full else []
+            messages.append(json.dumps({
+                "ts": i * 250, "type": "snapshot" if full else "delta",
+                "data": {"s": "BTCUSDT", "a": asks, "b": bids,
+                         "u": i + (2 if i >= 125 else 1)},
+            }))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "depth.zip"
+            with ZipFile(path, "w") as archive:
+                archive.writestr("test.data", "\n".join(messages))
+            chunks, quality = day_book(path, 0)
+        self.assertEqual(quality["sequence_gaps"], 1)
+        self.assertEqual([len(t) for t, _ in chunks], [125, 130])
+        self.assertEqual(chunks[1][0][0], 140 * GRID_US)
 
     def test_replay_depth_fee_delay_and_nonoverlap(self):
         book = fixture()
