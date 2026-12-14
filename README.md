@@ -83,8 +83,15 @@ Video generation uses the macOS `say` command and Samantha voice. The generated 
 
 ## Sources and contributions
 
-- Bheema initialized this shared repository and wrote the original loader, training scaffold, baseline models, DeepLOB model, and first cost check (commit `db85d35`).
-- The CMPE 401 project extension adds stock/day-safe splitting, ablations, crypto ingestion and cost replay, tests, experiment records, and submission artifacts.
+This project was completed jointly by Bheema Marabai and Jahan Shah. We split the work throughout, including design, implementation, experiments, analysis and writing. Most commits are under Jahan's name because we worked together on his machine.
+
+- Bheema initialized the repository with the original loader, training scaffold, baseline models, DeepLOB model and first cost check (commit `db85d35`).
+- The CMPE 401 extension adds stock/day-safe splitting, ablations, crypto ingestion and cost replay, tests, experiment records, and submission artifacts. We developed it together.
+
+**AI assistance.** We used Claude (Anthropic) as a helper. It wrote the initial scaffold in commit `db85d35` (loader, baseline models, DeepLOB model and first cost check). We reviewed and ran the code and checked the results ourselves.
+
+**Third-party material.** The FI-2010 boundary audit is by `andrewxhc` and is cited as a source for the per-stock/day counts. The dataset, papers and exchange documentation we used are linked below.
+
 - [FI-2010 dataset](https://etsin.fairdata.fi/dataset/73eb48d7-4dbc-4a10-a52a-da745b47a649) · [Ntakaris et al.](https://doi.org/10.1002/for.2543) · [Zhang et al.](https://arxiv.org/abs/1808.03668) · [Authors' DeepLOB code](https://github.com/zcakhaa/DeepLOB-Deep-Convolutional-Neural-Networks-for-Limit-Order-Books)
 - [Bybit depth protocol](https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook) · [Historical archives](https://www.bybit.com/derivatives/en/history-data) · [Bybit fees](https://www.bybit.com/en/help-center/article/Trading-Fee-Structure)
 
