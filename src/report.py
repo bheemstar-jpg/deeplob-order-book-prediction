@@ -1,8 +1,12 @@
 """Render the double-column technical report from committed experiment summaries."""
+from argparse import ArgumentParser
+from pathlib import Path
+import re
 from statistics import mean, stdev
+from urllib.parse import urlsplit
+from xml.sax.saxutils import escape, quoteattr
 
 from reportlab.lib.colors import HexColor, white
-from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Image, Paragraph, Table, TableStyle
@@ -15,12 +19,25 @@ COLUMN = (WIDTH - 2 * MARGIN - GUTTER) / 2
 LIGHT = "#e6f3ef"
 LINE = "#c3d2ce"
 TITLE = "Order Book Price Prediction"
+AUTHORS = "Jahan Shah and Bheema Marabai"
+REPOSITORY = ("https://github.com/bheemstar-jpg/deeplob-order-book-prediction"
+              "/tree/cmpe401-code")
 BODY = ParagraphStyle("body", fontName="Times-Roman", fontSize=10.5,
-                      leading=14, textColor=HexColor(INK), alignment=TA_JUSTIFY)
+                      leading=14, textColor=HexColor(INK))
 CAPTION = ParagraphStyle("caption", fontName="Helvetica", fontSize=8.3, leading=11,
                          textColor=HexColor(MUTED))
 SUB = ParagraphStyle("sub", fontName="Helvetica-Bold", fontSize=11.5, leading=14,
                      textColor=HexColor(GREEN))
+SECTION = ParagraphStyle("section", parent=SUB, fontSize=12.5, leading=16,
+                         textColor=HexColor(INK))
+ABSTRACT = ParagraphStyle("abstract", parent=BODY, fontSize=10.5, leading=14.3)
+RESOURCE = ParagraphStyle("resource", fontName="Helvetica", fontSize=8.7,
+                          leading=13, textColor=HexColor(INK))
+
+
+def resource_link(label, url):
+    destination = escape(url.removeprefix("https://"))
+    return f'<b>{label}</b> &nbsp; <a href={quoteattr(url)} color="{GREEN}">{destination}</a>'
 
 
 def pct(value):
@@ -28,14 +45,14 @@ def pct(value):
 
 
 def bps(value):
-    return "—" if value is None else f"{value:+.2f}"
+    return "-" if value is None else f"{value:+.2f}"
 
 
 class Paper:
     def __init__(self, path):
         self.pdf = canvas.Canvas(str(path), pagesize=(WIDTH, HEIGHT))
         self.pdf.setTitle(TITLE)
-        self.pdf.setAuthor("Jahan Shah and Bheema")
+        self.pdf.setAuthor(AUTHORS)
         self.page = 0
         self.x, self.y = MARGIN, 0
 
@@ -71,7 +88,17 @@ class Paper:
         self.flow(Paragraph(text, style), width)
 
     def h(self, text):
-        self.p(text, SUB)
+        style = SECTION if re.match(r"^[IVX]+[.-]", text) else SUB
+        self.p(text, style)
+
+    def abstract(self, text):
+        width = WIDTH - 2 * MARGIN
+        paragraph = Paragraph(text, ABSTRACT)
+        _, height = paragraph.wrap(width - 26, HEIGHT)
+        self.pdf.setFillColor(HexColor(LIGHT))
+        self.pdf.roundRect(self.x, self.y - height - 24, width, height + 24, 5, fill=1, stroke=0)
+        self.y -= 12
+        self.flow(paragraph, width - 26, gap=12, x=self.x + 13)
 
     def caption(self, text):
         self.p(text, CAPTION)
@@ -84,7 +111,7 @@ class Paper:
 
     def table(self, rows, widths):
         table = Table(rows, colWidths=widths, hAlign="LEFT")
-        table.setStyle(TableStyle([
+        rules = [
             ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("FONTSIZE", (0, 0), (-1, -1), 8),
@@ -95,7 +122,14 @@ class Paper:
             ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
             ("TOPPADDING", (0, 0), (-1, -1), 5),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        ]
+        for row_index, row in enumerate(rows[1:], 1):
+            if row[0] == "DeepLOB":
+                rules.extend([
+                    ("FONTNAME", (0, row_index), (-1, row_index), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, row_index), (-1, row_index), HexColor("#d9eee7")),
+                ])
+        table.setStyle(TableStyle(rules))
         self.flow(table)
 
     def finish(self):
@@ -135,11 +169,11 @@ def seed_rows(all_scores):
     for model, by_seed in all_scores.items():
         scores = list(by_seed.values())
         rows.append([MODELS[model], len(scores), pct(mean(scores)),
-                     f"{100 * stdev(scores):.2f}" if len(scores) > 1 else "—"])
+                     f"{100 * stdev(scores):.2f}" if len(scores) > 1 else "-"])
     return rows
 
 
-def render():
+def render(destination=None, video_url=None):
     experiments, replay = generate()
     fi, crypto = experiments["fi2010"], experiments["crypto"]
     f, k = fi["deeplob"], crypto["deeplob"]
@@ -153,7 +187,9 @@ def render():
         break_even = base["depth_only_bps"] * replay["base_fee_bps"] / mean_fee_cost
     up = kt["classes"]["up"]
     best = max(crypto, key=lambda key: crypto[key]["test"]["macro_f1"])
-    paper = Paper(OUTPUT / "order-book-price-prediction.pdf")
+    destination = destination or OUTPUT / "order-book-price-prediction.pdf"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    paper = Paper(destination)
 
     paper.start("Study overview")
     c = paper.pdf
@@ -164,9 +200,15 @@ def render():
     c.setFillColor(HexColor(MUTED))
     c.drawString(MARGIN, 674, "DeepLOB on FI-2010 and a cost-aware BTC/USDT replay")
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(MARGIN, 650, "Jahan Shah and Bheema")
-    paper.column(0, 623)
-    paper.p(
+    c.drawString(MARGIN, 650, AUTHORS)
+    paper.column(0, 631)
+    materials = resource_link("GitHub", REPOSITORY)
+    if video_url:
+        materials += "<br/>" + resource_link("Presentation", video_url)
+    else:
+        materials += "<br/><b>Presentation</b> &nbsp; MP4 submitted alongside this report in Canvas."
+    paper.flow(Paragraph(materials, RESOURCE), WIDTH - 2 * MARGIN, gap=11)
+    paper.abstract(
         f"<b>Abstract.</b> We evaluate whether a convolutional-recurrent model improves "
         f"short-horizon mid-price direction classification and whether its signals survive "
         f"execution costs. We reproduce the DeepLOB architecture on FI-2010 using chronological "
@@ -175,9 +217,8 @@ def render():
         f"{pct(kt['macro_f1'])} on BTC/USDT for seed 42. Its long-only replay closes "
         f"{base['trades']:,} trades, with {bps(base['gross_bps'])} midpoint bps and "
         f"{bps(base['net_bps'])} net bps per closed trade. We report confusion patterns and "
-        f"ablation results alongside fees, spreads, visible depth, and entry delay.",
-        width=WIDTH - 2 * MARGIN)
-    start = paper.y - 11
+        f"ablation results alongside fees, spreads, visible depth, and entry delay.")
+    start = paper.y - 15
     paper.column(0, start)
     paper.h("I. Introduction")
     paper.p("A limit order book lists outstanding buy and sell interest at discrete prices. "
@@ -221,13 +262,13 @@ def render():
             "events under the documented boundary audit [4]. Label lookahead is one released "
             "snapshot. The public matrices lack raw event streams and timestamps.")
     paper.p("The training matrix is stock-major, then day-major within each stock. Reassemble "
-            "ordinal stock-day blocks from the documented counts. Fit on days 1–6, select "
-            "on day 7, and score days 8–10. Each input uses the 100 observations ending "
+            "ordinal stock-day blocks from the documented counts. Fit on days 1-6, select "
+            "on day 7, and score days 8-10. Each input uses the 100 observations ending "
             "at its label index. Exclude any window whose input or label lookahead crosses "
             "the end of a stock-day segment.")
     paper.table([["Dataset", "Train", "Validation", "Test"],
-                 ["FI-2010", "Days 1–6", "Day 7", "Days 8–10"],
-                 ["BTC/USDT", "Nov 27–30", "Dec 1", "Dec 2–3"]],
+                 ["FI-2010", "Days 1-6", "Day 7", "Days 8-10"],
+                 ["BTC/USDT", "Nov 27-30", "Dec 1", "Dec 2-3"]],
                 [73, 57, 58, 54])
     paper.caption("Table I. Chronological partitions. Crypto dates are UTC in 2026.")
     paper.p("<b>BTC/USDT.</b> Replay seven public Bybit spot files [5]. A snapshot resets the "
@@ -269,7 +310,7 @@ def render():
     paper.finish()
 
     paper.start("Prediction results")
-    paper.h("IV. Results")
+    paper.h("IV-A. Prediction results")
     paper.image("model-comparison.png", WIDTH - 2 * MARGIN)
     paper.p("Figure 1. Test macro F1 across common samples, seed 42. Orange marks the ablations. "
             "Macro F1 averages the three class F1 scores equally.", CAPTION, WIDTH - 2 * MARGIN)
@@ -314,6 +355,8 @@ def render():
         paper.table([["Session", "Windows", "Macro F1"]] +
                     [[day, f"{row['samples']:,}", pct(row["macro_f1"])]
                      for day, row in result["by_group"].items()], [99, 65, 77])
+        number = "IV" if side == 0 else "V"
+        paper.caption(f"Table {number}. {title} per-class scores and session-level macro F1.")
         weakest = min(metrics["classes"], key=lambda label: metrics["classes"][label]["f1-score"])
         row = metrics["classes"][weakest]
         paper.p(f"The weakest class is <b>{weakest}</b> with {pct(row['f1-score'])} F1 "
@@ -335,7 +378,7 @@ def render():
     for name, label in names.items():
         row = replay["strategies"][name]["scenarios"]["base"]
         rows.append([label, f"{row['trades']:,}", bps(row["gross_bps"]), bps(row["net_bps"])])
-    rows.append(["No trade", "0", "—", "—"])
+    rows.append(["No trade", "0", "-", "-"])
     paper.table(rows, [84, 48, 54, 55])
     paper.caption("Table VI. Base cost scenario. No-trade holds cash and incurs no fills.")
     paper.p(f"DeepLOB's selected trades average {bps(base['gross_bps'])} bps at midpoint, "
@@ -431,8 +474,7 @@ def render():
     ]
     for i, (ref, link) in enumerate(zip(references, links), start=1):
         paper.caption(f'[{i}] <link href="{link}">{ref}</link>')
-    paper.caption('<link href="https://github.com/bheemstar-jpg/deeplob-order-book-prediction" '
-                  'color="#0d7665">Project repository and reproducibility instructions</link>')
+    paper.caption(f'<link href="{REPOSITORY}" color="{GREEN}">Tagged GitHub submission</link>')
     paper.h("Verification and reproducibility")
     paper.p("The data manifests pin archive identities and include counts by day. Synthetic "
             "tests cover split boundaries, final-input alignment, missing classes, and the "
@@ -446,4 +488,12 @@ def render():
 
 
 if __name__ == "__main__":
-    render()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--video-url", help="Publicly accessible YouTube presentation link")
+    args = parser.parse_args()
+    if args.video_url:
+        parts = urlsplit(args.video_url)
+        if parts.scheme != "https" or parts.hostname not in {"youtu.be", "youtube.com", "www.youtube.com"}:
+            parser.error("--video-url must be an HTTPS YouTube URL")
+    render(args.output, args.video_url)

@@ -47,7 +47,7 @@ Check the ZIP hashes and per-day coverage against [the crypto manifest](docs/byb
 
 The replay studies a 0.01 BTC long position on a qualifying up signal, enters after the signal and exits after five seconds. Actual bid/ask quotes, depth-weighted prices, and a 10 bps per-side base fee separate midpoint returns from net returns. Sensitivities cover one-second entry delay, 10× size, lower fees, and zero fees. Stops at segment boundaries, insufficient visible depth, and unresolved exits are counted. No live orders or credentials are involved.
 
-## Results and deliverables
+## Results and reproducibility
 
 **DeepLOB reached 69.55% macro F1 on FI-2010 and 49.20% on Bybit BTC/USDT.**
 The CNN-only comparison was 2.52 percentage points lower on FI-2010 and 0.32 points lower on Bybit.
@@ -68,8 +68,7 @@ The long-only DeepLOB replay closed 2,689 positions. It averaged **+0.43 bps at 
 
 ![Mean gross and net returns at each stage of the execution replay](docs/cost-stages.png)
 
-- [Six-page report](deliverables/order-book-price-prediction.pdf)
-- [Three-minute presentation](deliverables/order-book-price-prediction.mp4) · [Captions](deliverables/order-book-price-prediction.srt) · [Transcript](deliverables/transcript.md)
+The report and presentation are submitted through Canvas.
 
 `results/fi2010/` and `results/crypto/` contain metrics and run settings. Re-executing the training commands regenerates checkpoints and probability arrays used by the replay. The source code for the paper, charts, and video is in `src/report.py`, `src/figures.py`, and `src/video.py`.
 
