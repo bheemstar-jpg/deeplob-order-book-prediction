@@ -1,0 +1,286 @@
+{
+  "config": {
+    "dataset": "crypto",
+    "data": "data",
+    "variant": "DecPre",
+    "horizon": 10,
+    "model": "majority",
+    "epochs": 8,
+    "patience": 3,
+    "batch": 64,
+    "lr": 0.001,
+    "balanced": false,
+    "seed": 42,
+    "train_stride": 30,
+    "eval_stride": 20,
+    "device": "cpu",
+    "threads": 4,
+    "out": "results"
+  },
+  "metadata": {
+    "venue": "Bybit",
+    "symbol": "BTC/USDT",
+    "fee_bps": 10,
+    "grid_ms": 250,
+    "lookahead_steps": 20,
+    "split_utc": [
+      "2026-11-27T00:00:00+00:00",
+      "2026-12-01T00:00:00+00:00",
+      "2026-12-02T00:00:00+00:00",
+      "2026-12-04T00:00:00+00:00"
+    ],
+    "durations_seconds": [
+      345600,
+      86400,
+      172800
+    ],
+    "sampled_rows": [
+      1382360,
+      345572,
+      691172
+    ],
+    "segments": [
+      6,
+      2,
+      4
+    ],
+    "archives": {
+      "2026-11-27": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-27_BTCUSDT_ob200.data.zip",
+        "sha256": "bad4d8fdb89d76518b9cb906fbbf2baa61c386854f96faeb452f6237b2ebe591",
+        "messages": 813896,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-11-28": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-28_BTCUSDT_ob200.data.zip",
+        "sha256": "77b902e8efbfdd85baf285562c00744d6b8e9771fb44ddd1c9afdf6ed4af8ef6",
+        "messages": 765029,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345587
+      },
+      "2026-11-29": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-29_BTCUSDT_ob200.data.zip",
+        "sha256": "4244a928eb2b69b0bdf34495668a0696fc7d5a16a897273bcca80d14ffb81dc3",
+        "messages": 758010,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-11-30": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-11-30_BTCUSDT_ob200.data.zip",
+        "sha256": "11e2a51b4095b86fae2125a4e92c2c863219f4383a69a40963d2d275a6c024a5",
+        "messages": 817927,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-12-01": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-01_BTCUSDT_ob200.data.zip",
+        "sha256": "f01243b11f80f0807319e9e315fa6bae135b161303c28802a2ea2264d7065690",
+        "messages": 827949,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345572
+      },
+      "2026-12-02": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-02_BTCUSDT_ob200.data.zip",
+        "sha256": "2cf2058b761c9ecc96cba09758ff19cb27bf36cd02ebfa9008c6d119acb7dea5",
+        "messages": 815118,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345591
+      },
+      "2026-12-03": {
+        "url": "https://quote-saver.bycsi.com/orderbook/spot/BTCUSDT/2026-12-03_BTCUSDT_ob200.data.zip",
+        "sha256": "1ffec01481ed1954c86b1f9daf483d7dd31f7a2ccce8d47648a511dabd274fac",
+        "messages": 858260,
+        "sequence_gaps": 0,
+        "clock_reversals": 0,
+        "sampled_rows": 345581
+      }
+    },
+    "flat_band_bps": 0.008378725076312994
+  },
+  "device": "cpu",
+  "parameters": 0,
+  "best_epoch": 0,
+  "history": [],
+  "train_samples": 46057,
+  "validation": {
+    "accuracy": 0.38759555246699096,
+    "macro_f1": 0.18621927298526772,
+    "weighted_f1": 0.21653328597817875,
+    "classes": {
+      "up": {
+        "precision": 0.38759555246699096,
+        "recall": 1.0,
+        "f1-score": 0.5586578189558031,
+        "support": 6693.0
+      },
+      "flat": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 3681.0
+      },
+      "down": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6894.0
+      }
+    },
+    "confusion": [
+      [
+        6693,
+        0,
+        0
+      ],
+      [
+        3681,
+        0,
+        0
+      ],
+      [
+        6894,
+        0,
+        0
+      ]
+    ],
+    "samples": 17268
+  },
+  "test": {
+    "accuracy": 0.4119350262037815,
+    "macro_f1": 0.19450140814261888,
+    "weighted_f1": 0.24036582797970632,
+    "classes": {
+      "up": {
+        "precision": 0.4119350262037815,
+        "recall": 1.0,
+        "f1-score": 0.5835042244278567,
+        "support": 14227.0
+      },
+      "flat": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 5731.0
+      },
+      "down": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 14579.0
+      }
+    },
+    "confusion": [
+      [
+        14227,
+        0,
+        0
+      ],
+      [
+        5731,
+        0,
+        0
+      ],
+      [
+        14579,
+        0,
+        0
+      ]
+    ],
+    "samples": 34537
+  },
+  "by_group": {
+    "2026-12-02": {
+      "accuracy": 0.3680097255991664,
+      "macro_f1": 0.179340696542677,
+      "weighted_f1": 0.1979973615703018,
+      "classes": {
+        "up": {
+          "precision": 0.3680097255991664,
+          "recall": 1.0,
+          "f1-score": 0.538022089628031,
+          "support": 6357.0
+        },
+        "flat": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 4609.0
+        },
+        "down": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 6308.0
+        }
+      },
+      "confusion": [
+        [
+          6357,
+          0,
+          0
+        ],
+        [
+          4609,
+          0,
+          0
+        ],
+        [
+          6308,
+          0,
+          0
+        ]
+      ],
+      "samples": 17274
+    },
+    "2026-12-03": {
+      "accuracy": 0.4558883160516712,
+      "macro_f1": 0.20875608429820025,
+      "weighted_f1": 0.28550837920874167,
+      "classes": {
+        "up": {
+          "precision": 0.4558883160516712,
+          "recall": 1.0,
+          "f1-score": 0.6262682528946008,
+          "support": 7870.0
+        },
+        "flat": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1122.0
+        },
+        "down": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 8271.0
+        }
+      },
+      "confusion": [
+        [
+          7870,
+          0,
+          0
+        ],
+        [
+          1122,
+          0,
+          0
+        ],
+        [
+          8271,
+          0,
+          0
+        ]
+      ],
+      "samples": 17263
+    }
+  }
+}

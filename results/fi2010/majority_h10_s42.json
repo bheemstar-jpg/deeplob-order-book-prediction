@@ -1,0 +1,246 @@
+{
+  "config": {
+    "dataset": "fi2010",
+    "data": "data",
+    "variant": "DecPre",
+    "horizon": 10,
+    "model": "majority",
+    "epochs": 8,
+    "patience": 3,
+    "batch": 64,
+    "lr": 0.001,
+    "balanced": false,
+    "seed": 42,
+    "train_stride": 5,
+    "eval_stride": 5,
+    "device": "cpu",
+    "threads": 4,
+    "out": "results"
+  },
+  "metadata": {
+    "variant": "DecPre",
+    "horizon_updates": 10
+  },
+  "device": "cpu",
+  "parameters": 0,
+  "best_epoch": 0,
+  "history": [],
+  "train_samples": 42894,
+  "validation": {
+    "accuracy": 0.5851309184642518,
+    "macro_f1": 0.2460915211685496,
+    "weighted_f1": 0.43198727342285487,
+    "classes": {
+      "up": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1543.0
+      },
+      "flat": {
+        "precision": 0.5851309184642518,
+        "recall": 1.0,
+        "f1-score": 0.7382745635056488,
+        "support": 4313.0
+      },
+      "down": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1515.0
+      }
+    },
+    "confusion": [
+      [
+        0,
+        1543,
+        0
+      ],
+      [
+        0,
+        4313,
+        0
+      ],
+      [
+        0,
+        1515,
+        0
+      ]
+    ],
+    "samples": 7371
+  },
+  "test": {
+    "accuracy": 0.7066063348416289,
+    "macro_f1": 0.2760278573196168,
+    "weighted_f1": 0.5851290977244076,
+    "classes": {
+      "up": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 4195.0
+      },
+      "flat": {
+        "precision": 0.7066063348416289,
+        "recall": 1.0,
+        "f1-score": 0.8280835719588504,
+        "support": 19520.0
+      },
+      "down": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 3910.0
+      }
+    },
+    "confusion": [
+      [
+        0,
+        4195,
+        0
+      ],
+      [
+        0,
+        19520,
+        0
+      ],
+      [
+        0,
+        3910,
+        0
+      ]
+    ],
+    "samples": 27625
+  },
+  "by_group": {
+    "day-08": {
+      "accuracy": 0.7357701400254592,
+      "macro_f1": 0.2825912345032303,
+      "weighted_f1": 0.6237665765412274,
+      "classes": {
+        "up": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1535.0
+        },
+        "flat": {
+          "precision": 0.7357701400254592,
+          "recall": 1.0,
+          "f1-score": 0.847773703509691,
+          "support": 8092.0
+        },
+        "down": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1371.0
+        }
+      },
+      "confusion": [
+        [
+          0,
+          1535,
+          0
+        ],
+        [
+          0,
+          8092,
+          0
+        ],
+        [
+          0,
+          1371,
+          0
+        ]
+      ],
+      "samples": 10998
+    },
+    "day-09": {
+      "accuracy": 0.705233626777595,
+      "macro_f1": 0.2757133942247688,
+      "weighted_f1": 0.5833270708808835,
+      "classes": {
+        "up": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1530.0
+        },
+        "flat": {
+          "precision": 0.705233626777595,
+          "recall": 1.0,
+          "f1-score": 0.8271401826743064,
+          "support": 7290.0
+        },
+        "down": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1517.0
+        }
+      },
+      "confusion": [
+        [
+          0,
+          1530,
+          0
+        ],
+        [
+          0,
+          7290,
+          0
+        ],
+        [
+          0,
+          1517,
+          0
+        ]
+      ],
+      "samples": 10337
+    },
+    "day-10": {
+      "accuracy": 0.6578696343402226,
+      "macro_f1": 0.264544175936581,
+      "weighted_f1": 0.5221067408707022,
+      "classes": {
+        "up": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1130.0
+        },
+        "flat": {
+          "precision": 0.6578696343402226,
+          "recall": 1.0,
+          "f1-score": 0.793632527809743,
+          "support": 4138.0
+        },
+        "down": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1022.0
+        }
+      },
+      "confusion": [
+        [
+          0,
+          1130,
+          0
+        ],
+        [
+          0,
+          4138,
+          0
+        ],
+        [
+          0,
+          1022,
+          0
+        ]
+      ],
+      "samples": 6290
+    }
+  }
+}

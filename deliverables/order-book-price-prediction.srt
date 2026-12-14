@@ -1,0 +1,139 @@
+1
+00:00:00,700 --> 00:00:04,376
+The order book is the current list of prices and amounts available
+
+2
+00:00:04,376 --> 00:00:08,691
+to buy and sell. In this example, the highest bid is ninety-nine
+
+3
+00:00:08,691 --> 00:00:12,504
+ninety-nine and the lowest ask is one hundred dollars and one cent.
+
+4
+00:00:12,504 --> 00:00:14,706
+Their midpoint is one hundred dollars.
+
+5
+00:00:14,706 --> 00:00:18,944
+We predict whether that midpoint will move up, stay flat, or move
+
+6
+00:00:18,944 --> 00:00:19,373
+down.
+
+7
+00:00:26,700 --> 00:00:31,495
+We first reproduce Deep L O B on F I twenty ten, a public equity
+
+8
+00:00:31,495 --> 00:00:35,966
+benchmark. Each example has a hundred order book snapshots and forty
+
+9
+00:00:35,966 --> 00:00:40,037
+inputs per snapshot. Windows and labels stay within their stock
+
+10
+00:00:40,037 --> 00:00:43,248
+and session, and the test set comes later in time.
+
+11
+00:00:43,248 --> 00:00:47,354
+Then we retrain the same model family on one week of Bybit spot
+
+12
+00:00:47,354 --> 00:00:48,702
+Bitcoin order books.
+
+13
+00:00:56,700 --> 00:01:02,823
+On F I twenty ten, Deep L O B achieved 69.5 percent macro F one.
+
+14
+00:01:02,823 --> 00:01:06,714
+Macro F one gives equal weight to up, flat, and down.
+
+15
+00:01:06,714 --> 00:01:11,799
+We compared a majority-class model, logistic regression, and a multilayer
+
+16
+00:01:11,799 --> 00:01:15,486
+perceptron, then removed each of the two major components.
+
+17
+00:01:15,486 --> 00:01:21,493
+On Bybit, Deep L O B scored 49.2 percent, close to the C N N only
+
+18
+00:01:21,493 --> 00:01:23,782
+model's 48.9 percent.
+
+19
+00:01:28,700 --> 00:01:32,550
+Prediction quality and trading returns answer different questions.
+
+20
+00:01:32,550 --> 00:01:36,358
+We open one small long position at a time when the model emits an
+
+21
+00:01:36,358 --> 00:01:40,463
+up signal. We buy at the next book and try to sell five seconds
+
+22
+00:01:40,463 --> 00:01:44,517
+later. We use the available book depth and charge the exchange's
+
+23
+00:01:44,517 --> 00:01:46,468
+base taker fee on both fills.
+
+24
+00:01:55,700 --> 00:02:00,295
+The Deep L O B replay closed 2,689 positions.
+
+25
+00:02:00,295 --> 00:02:04,807
+The average midpoint move was 0.43 basis points per trade.
+
+26
+00:02:04,807 --> 00:02:08,146
+Crossing the spread and walking the book changed the fill prices.
+
+27
+00:02:08,146 --> 00:02:12,508
+The net result was minus 19.62 basis points per trade.
+
+28
+00:02:12,508 --> 00:02:17,196
+The paper also checks a one-second delay, ten times the order size,
+
+29
+00:02:17,196 --> 00:02:21,591
+and lower fees. These scenarios use the same held-out market period.
+
+30
+00:02:31,700 --> 00:02:35,714
+The confusion matrices show which classes the model learned to separate
+
+31
+00:02:35,714 --> 00:02:39,772
+and where it made mistakes. The replay shows how much of the signal
+
+32
+00:02:39,772 --> 00:02:44,005
+remained after paying to trade. Our crypto test covers one pair,
+
+33
+00:02:44,005 --> 00:02:46,037
+one venue and two held-out days.
+
+34
+00:02:46,037 --> 00:02:50,771
+The repository includes the split rules, results, and commands that
+
+35
+00:02:50,771 --> 00:02:52,449
+reproduce the analysis.

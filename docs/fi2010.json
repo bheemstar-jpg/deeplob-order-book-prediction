@@ -1,0 +1,19 @@
+{
+  "dataset": "FI-2010",
+  "variant": "NoAuction DecPre",
+  "url": "https://raw.githubusercontent.com/zcakhaa/DeepLOB-Deep-Convolutional-Neural-Networks-for-Limit-Order-Books/master/data/data.zip",
+  "archive_sha256": "7a5564290a504bdc104dccaf44aa6c0b3857bf1db6b0517b9b88577c2def3e5f",
+  "files": {
+    "Train_Dst_NoAuction_DecPre_CF_7.txt": "11af4bbcf26f08a43a436c43619bdf772f552870d54a3b06de7b5344957279fc",
+    "Test_Dst_NoAuction_DecPre_CF_7.txt": "1acd92e13df8f499aa9475729e1d54455db1ab37894616d0c582cdd012351273",
+    "Test_Dst_NoAuction_DecPre_CF_8.txt": "950559383a3cf823fd373e6573434cc00c94b9bceac77fe5ee9f1adb38e1abb2",
+    "Test_Dst_NoAuction_DecPre_CF_9.txt": "c09785b0aed0825ad566f8fe33a3b7d8c3fbb8993856d162976cb4e1c410aca0"
+  },
+  "train_days": [1, 2, 3, 4, 5, 6],
+  "validation_days": [7],
+  "test_days": [8, 9, 10],
+  "market_updates": [10, 20, 30, 50, 100],
+  "label_rows_1_based": [145, 146, 147, 148, 149],
+  "class_codes": {"1": "up", "2": "flat", "3": "down"},
+  "boundary_reference": "https://github.com/andrewxhc/deeplob-reproduction/blob/main/notes/fi2010_data_contract.md"
+}
